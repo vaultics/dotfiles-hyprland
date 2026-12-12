@@ -6,7 +6,7 @@
 #     in use (sddm, greetd or the plain console login) and for password changes
 #   - zram swap (size = RAM, zstd) and the vm.* sysctls for it
 #   - earlyoom: stop the biggest process (test browsers first) before memory runs out
-#   - Firefox policy: install uBlock Origin, Proton Pass and Unhook from addons.mozilla.org
+#   - Firefox policy: install uBlock Origin and Unhook from addons.mozilla.org
 #   - firewall (nftables): nothing from the network may connect in; Docker/libvirt keep
 #     working (setup/system/nftables.conf)
 #   - faillock: 5 wrong passwords -> locked for 2 minutes (default: 3 -> 10 minutes)
@@ -89,7 +89,7 @@ if command -v firefox >/dev/null; then
         sudo cp /etc/firefox/policies/policies.json /etc/firefox/policies/policies.json.bak-dotfiles
     fi
     sudo install -D -m 644 "$DIR/system/firefox-policies.json" /etc/firefox/policies/policies.json
-    echo ":: Firefox policy: uBlock Origin, Proton Pass, Unhook (restart Firefox)"
+    echo ":: Firefox policy: uBlock Origin, Unhook (restart Firefox)"
 fi
 
 # --- earlyoom ---

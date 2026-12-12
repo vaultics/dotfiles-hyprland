@@ -591,7 +591,7 @@ installs from `setup/system/`:
   size applies at the next boot.
 - **earlyoom**: stops the biggest process (test browsers first) before memory runs out;
   avoids the desktop, terminal, editor, lock screen, audio and input method.
-- **Firefox policy**: installs uBlock Origin, Proton Pass and Unhook from addons.mozilla.org.
+- **Firefox policy**: installs uBlock Origin and Unhook from addons.mozilla.org.
 - **Firewall** (nftables, `setup/system/nftables.conf`): nothing from the network may
   connect in, replies to the laptop's own connections pass. Ports published by Docker
   are reachable from this laptop only; containers and libvirt VMs still reach the host and
