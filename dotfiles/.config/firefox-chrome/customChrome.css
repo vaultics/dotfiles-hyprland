@@ -9,3 +9,12 @@
 #main-window#main-window#main-window #browser #sidebar-container[sidebar-launcher-expanded] {
     width: 260px !important;
 }
+
+/* The hidden tab sidebar opens when the pointer reaches FF Ultima's strip at the left edge.
+   It is only 4 px wide, easy to overshoot onto a second screen: widen it to 12 px and keep
+   the visible line at 4 px. Clicks on those 12 px do not reach the page. */
+#main-window#main-window#main-window #sidebar-container:not([sidebar-positionend])::before {
+    width: 12px !important;
+    inset: 0 -12px 0 auto !important;
+    background: linear-gradient(to right, var(--uc-accent-color-2) 4px, transparent 4px) !important;
+}

@@ -17,6 +17,8 @@ user_pref("sidebar.verticalTabs", true);
 // the left edge. (Tried and dropped: an always-visible icon strip that expands on hover,
 // and a translucent window background.)
 user_pref("sidebar.visibility", "always-show");
+// Ctrl+Tab goes through the tabs in recently used order
+user_pref("browser.ctrlTab.sortByRecentlyUsed", true);
 user_pref("browser.tabs.allow_transparent_browser", false);
 
 // Touchpad: two-finger horizontal swipe goes back / forward (three fingers stay Hyprland's
