@@ -51,7 +51,6 @@
         // Full-match, case-insensitive; classes not listed are shown as they are
         "rewrite": {
             "kitty": "kitty",
-            "welcome": "kitty",
             "firefox": "Firefox",
             "org\\.gnome\\.nautilus": "Files",
             "org\\.telegram\\.desktop": "Telegram",

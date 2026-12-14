@@ -28,15 +28,6 @@ fastfetch() {
   command fastfetch "${args[@]}" "$@"
 }
 
-# Fastfetch: only in the welcome terminal opened at login (hypr/conf/startup-layout.lua);
-# unset so shells started from it do not run it again. Type `fastfetch` any time.
-# Runs before the instant prompt below: that redirects output away from the terminal
-# while zsh loads, and fastfetch then falls back to the distro logo (no image in a pipe).
-if [[ -n $WELCOME_FASTFETCH ]]; then
-  unset WELCOME_FASTFETCH
-  command -v fastfetch >/dev/null && fastfetch
-fi
-
 # Powerlevel10k instant prompt: shows the last prompt at once while the rest loads.
 # Stays close to the top; anything that asks for input must come before it.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then

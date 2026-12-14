@@ -22,7 +22,6 @@ require("conf.layouts")
 require("conf.gestures")
 require("conf.misc")
 require("conf.windowrules")
-require("conf.startup-layout")   -- widget windows; opened by autostart.lua
 require("conf.binds")
 
 -- Theme pack last, so it can override any of the above: ~/.config/theme links to
