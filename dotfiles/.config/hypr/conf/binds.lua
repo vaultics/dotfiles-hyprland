@@ -26,7 +26,6 @@ hl.bind(mainMod .. " + L",              exec("loginctl lock-session"))          
 -- on and restarts hyprlock; the session stays locked
 hl.bind(mainMod .. " + CTRL + L",       exec("~/.local/bin/lock-recover --if-locked"), { locked = true })
 hl.bind(mainMod .. " + comma",          exec("~/.local/bin/settings"))                                     -- Settings panel (Wi-Fi, Bluetooth, Sound, ...); again closes it
-hl.bind(mainMod .. " + Escape",         exec("~/.local/bin/power-menu"))                                   -- Power menu (lock, suspend, hibernate, force quit, ...); again closes it
 
 -- Way out of an app that holds the keyboard (virt-manager / remote desktop in fullscreen send
 -- every SUPER key to the guest): dont_inhibit makes this one key reach Hyprland anyway. It

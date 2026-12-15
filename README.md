@@ -368,14 +368,10 @@ an entry (`me-accept-entry: MousePrimary`, `hover-select`).
 
 ### Power menu and Force quit
 
-`bin/power-menu` (SUPER+Escape, the Waybar power button, Settings > Power): a Quickshell
-panel (`quickshell/power/shell.qml`), a 4 x 2 grid of tiles over the blurred desktop: Lock,
-Suspend, Hibernate, Shutdown / Force quit, Logout, Reboot, BIOS. One highlighted tile follows
-both the mouse and the arrow keys; a click or Enter runs it; letter keys l u h s f e r b
-(shown in each tile's corner) run a tile directly; Esc or a click outside closes. The
-action runs after the close animation. The tiles, glyphs, keys and commands are the `items`
-list at the top of `shell.qml`; colors come from Matugen (`rofi/colors.rasi`), shapes and
-fonts from the tokens. Runs on demand and quits after a choice.
+The power menu belongs to **orbit**, the UI layer installed on top of these dotfiles
+(`~/Documents/personal/orbit`, `./install.sh`). orbit binds SUPER+Escape itself in
+`~/.config/ricequark/shell.lua`, which `hyprland.lua` loads when it exists. `bin/power-menu`
+(the Waybar power button, Settings > Power) only asks orbit to open or close it.
 
 `bin/force-quit` closes every window **outside workspace 1** after a macOS-style alert
 (`rofi/config-confirm.rasi`, Cancel selected first): a normal close request first, then
@@ -497,7 +493,7 @@ SUPER).
 | SUPER + W / SUPER + SHIFT + W | Pick a wallpaper / random wallpaper |
 | SUPER + SHIFT + C | Caffeine: no idle lock or suspend |
 | SUPER + , | Settings panel (also the gear icon in Waybar); again closes it. Fully usable from the keyboard: ↑↓ sections, → into a page, Tab / ↑↓ controls, Enter / Space, Esc |
-| SUPER + Escape | Power menu; again closes it |
+| SUPER + Escape | Power menu, from orbit (bound by orbit when installed); again closes it |
 | SUPER + L | Lock the screen |
 | SUPER + CTRL + L | Black lock screen: turn the screens on and restart hyprlock (works while locked) |
 | SUPER + CTRL + Escape | Way out of a virtual machine or remote desktop that holds the keyboard: leaves fullscreen, back to the previous workspace (always reaches Hyprland) |
@@ -656,7 +652,7 @@ explains its usage; read it with `head -30 bin/<name>`.
 | `launcher`, `web-search` | Spotlight-style launcher; its web part (`web-search "text"` opens it directly) |
 | `settings` | Settings panel (`settings SECTION`) |
 | `autostart` | Apps started at login: runs `~/.config/autostart` entries (Hyprland does not), list / enable / disable / add / remove for Settings > Startup apps |
-| `power-menu`, `force-quit` | Power menu; close everything outside workspace 1 |
+| `power-menu`, `force-quit` | Open orbit's power menu; close everything outside workspace 1 |
 | `sleep-now` | Sleep like closing the lid: suspend-then-hibernate on battery (hibernates after 30 min), plain suspend on AC; power menu Suspend, Settings > Power Sleep |
 | `theme` | Switch theme packs (`theme apply NAME`, `theme grub`, `theme list-tsv`) |
 | `tokens` | Write the design tokens (`tokens show` lists them) |

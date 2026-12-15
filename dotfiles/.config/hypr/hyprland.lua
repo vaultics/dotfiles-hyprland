@@ -24,6 +24,13 @@ require("conf.misc")
 require("conf.windowrules")
 require("conf.binds")
 
+-- UI layer: a desktop shell (orbit, ~/Documents/personal/orbit) adds its own binds and
+-- layer rules here when installed (its install.sh links ~/.config/ricequark/shell.lua).
+-- pcall: a mistake in that file only loses the shell's binds, the rest still loads.
+local ui = os.getenv("HOME") .. "/.config/ricequark/shell.lua"
+local u = io.open(ui)
+if u then u:close(); pcall(dofile, ui) end
+
 -- Theme pack last, so it can override any of the above: ~/.config/theme links to
 -- themes/<name> in the dotfiles repo (bin/theme apply <name>)
 local theme = os.getenv("HOME") .. "/.config/theme/hyprland.lua"
