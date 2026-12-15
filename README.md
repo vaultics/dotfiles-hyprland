@@ -225,7 +225,6 @@ Settings > Appearance (Theme), or:
 ```
 theme                 # list the packs, * = active
 theme apply cosmos    # switch
-theme grub            # install the active pack's GRUB theme (sudo; shows at next boot)
 ```
 
 `theme apply` checks the pack's `hyprland.lua` with `Hyprland --verify-config` first (a
@@ -235,7 +234,7 @@ and restarts Waybar. The lock screen and fastfetch change the next time they sta
 
 | File in the pack | Required | Read by | What it changes |
 |---|---|---|---|
-| `theme.conf` | yes | `bin/theme` | `DESCRIPTION`, `WALLPAPER` (a file in the pack, optional), `GRUB` (a theme under `setup/system/grub-theme`, optional) |
+| `theme.conf` | yes | `bin/theme` | `DESCRIPTION`, `WALLPAPER` (a file in the pack, optional) |
 | `hyprland.lua` | yes | end of `hypr/hyprland.lua` | borders, gaps, animations, anything Hyprland |
 | `hyprlock.conf` | yes | `hypr/hyprlock.conf` (`source`) | the lock screen layout (labels, clock, input field) |
 | `waybar.json` | yes | `bin/waybar-launch` | per-module keys merged into `waybar/config` (e.g. workspace icons) |
@@ -606,7 +605,6 @@ installs from `setup/system/`:
   snapshot before every pacman upgrade.
 - **Lid**: `logind.conf.d/lid.conf` and `sleep.conf.d/hibernate.conf` once hibernate is set
   up (see [Sleep, lid and hibernate](#sleep-lid-and-hibernate)).
-- **GRUB theme** Cosmos (`setup/system/grub-theme/cosmos`).
 
 ## Pacman hooks and dotfiles-verify
 
@@ -654,7 +652,7 @@ explains its usage; read it with `head -30 bin/<name>`.
 | `autostart` | Apps started at login: runs `~/.config/autostart` entries (Hyprland does not), list / enable / disable / add / remove for Settings > Startup apps |
 | `power-menu`, `force-quit` | Open orbit's power menu; close everything outside workspace 1 |
 | `sleep-now` | Sleep like closing the lid: suspend-then-hibernate on battery (hibernates after 30 min), plain suspend on AC; power menu Suspend, Settings > Power Sleep |
-| `theme` | Switch theme packs (`theme apply NAME`, `theme grub`, `theme list-tsv`) |
+| `theme` | Switch theme packs (`theme apply NAME`, `theme list-tsv`) |
 | `tokens` | Write the design tokens (`tokens show` lists them) |
 | `colors` | Where Matugen starts from (`status`, `set`, `auto`, `apply`, `candidates`; no argument: Settings > Appearance) |
 | `wallpaper` | Pick, set and theme from the wallpaper (`select`, `random`, `set FILE`, `restore`) |

@@ -3,7 +3,6 @@
 #   theme               list the packs, * = active
 #   theme apply NAME    switch to NAME: Hyprland borders, lock screen, Waybar, rofi,
 #                       fastfetch and (if the pack has one) its wallpaper
-#   theme grub          install the active pack's GRUB theme (sudo; shows at next boot)
 #   theme list-tsv      for Settings > Appearance: "name<TAB>description<TAB>wallpaper it
 #                       would show<TAB>1 if active" lines
 # ~/.config/theme links to the active pack; the configs read their part from it:
@@ -12,7 +11,7 @@
 #   waybar.json    module keys merged by bin/waybar-launch;  waybar.css  imported by style.css
 #   rofi.rasi      imported at the end of rofi/config.rasi
 #   fastfetch.jsonc, fastfetch-logo.*   used by the fastfetch function in .zshrc (optional)
-#   theme.conf     DESCRIPTION, WALLPAPER (file in the pack), GRUB (setup/system/grub-theme)
+#   theme.conf     DESCRIPTION, WALLPAPER (file in the pack)
 #   tokens.conf    corner radii, border, fonts, backdrop (optional: only the keys that differ
 #                  from themes/default/tokens.conf); bin/tokens writes ~/.config/theme-tokens/
 # A pack with a wallpaper remembers the one before it; switching to a pack without one
@@ -29,7 +28,7 @@ active() { basename -- "$(readlink -- "$LINK" 2>/dev/null || echo none)"; }
 
 conf() {   # $1 = pack dir, $2 = key -> value from theme.conf (sourced in a subshell)
     # shellcheck disable=SC2034  # cleared so a pack without a key reads "", used through eval
-    ( DESCRIPTION="" WALLPAPER="" GRUB=""
+    ( DESCRIPTION="" WALLPAPER=""
       # shellcheck source=/dev/null
       . "$1/theme.conf"; eval "printf '%s' \"\${$2}\"" )
 }
@@ -113,25 +112,11 @@ apply() {   # $1 = name
     waybar-launch >/dev/null 2>&1 &
     notify-send -a theme "Theme: $1" "$(conf "$pack" DESCRIPTION)"
     echo ":: theme $1 applied (lock screen and fastfetch: next time they start)"
-    local grub
-    grub=$(conf "$pack" GRUB)
-    if [ -n "$grub" ] && ! grep -qs "^GRUB_THEME=\"/boot/grub/themes/$grub/" /etc/default/grub; then
-        echo ":: GRUB theme $grub is not installed: run 'theme grub' (sudo)"
-    fi
-}
-
-grub() {
-    local pack grub
-    pack=$(readlink -f -- "$LINK") || { echo "theme: no active pack" >&2; exit 1; }
-    grub=$(conf "$pack" GRUB)
-    [ -n "$grub" ] || { echo ":: $(active) has no GRUB theme; GRUB left as it is"; exit 0; }
-    "$REPO/setup/install-grub-theme.sh" "$grub"
 }
 
 case "${1:-list}" in
     list)  list ;;
     list-tsv) list_tsv ;;
     apply) apply "${2:?usage: theme apply NAME}" ;;
-    grub)  grub ;;
-    *)     echo "usage: theme [list | apply NAME | grub | list-tsv]" >&2; exit 2 ;;
+    *)     echo "usage: theme [list | apply NAME | list-tsv]" >&2; exit 2 ;;
 esac

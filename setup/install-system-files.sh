@@ -15,7 +15,6 @@
 #   - Timeshift (btrfs): daily 5, weekly 3, /home excluded; grub-btrfsd keeps the GRUB
 #     snapshot menu up to date; cronie runs the schedule
 #   - Lid closed: suspend, then hibernate after 30 min (needs setup/enable-hibernate.sh)
-#   - GRUB theme Cosmos: galaxy background, HUD-style menu (setup/system/grub-theme)
 #   - Fingerprint, only when fprintd finds a reader: polkit prompts try the finger first,
 #     hyprlock accepts finger or password (sudo and the console login are unchanged)
 set -euo pipefail
@@ -218,9 +217,6 @@ if grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=.*resume=' /etc/default/grub; then
 else
     echo ":: No resume= on the kernel command line, lid hibernate skipped (setup/enable-hibernate.sh)"
 fi
-
-# --- GRUB theme (Cosmos: setup/system/grub-theme/cosmos) ---
-"$DIR/install-grub-theme.sh" cosmos
 
 # --- Fingerprint (fprintd), only when it finds a reader ---
 # polkit prompts (hyprpolkitagent: KeePassXC Quick Unlock, pkexec): finger first, then the
