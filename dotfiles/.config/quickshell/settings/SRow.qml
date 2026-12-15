@@ -1,7 +1,6 @@
 // SRow: one row of a Group: optional icon, title, subtitle on the left, controls on the
 // right (children). clickable rows highlight on hover and emit clicked().
-// Icons are flat and in the text colour (no colour coding), in both looks.
-// HUD look (Pal.hud): its own thin frame (brighter on hover), UPPERCASE spaced title.
+// Icons are flat and in the text colour (no colour coding).
 import QtQuick
 
 Item {
@@ -24,13 +23,13 @@ Item {
     Keys.onReturnPressed: if (clickable) row.clicked()
     Keys.onEnterPressed: if (clickable) row.clicked()
     Keys.onSpacePressed: if (clickable) row.clicked()
-    readonly property real radius: Pal.hud ? Pal.radiusMd : Pal.radiusSm   // for the focus ring
+    readonly property real radius: Pal.radiusSm   // for the focus ring
 
     width: parent ? parent.width : 0
     height: Math.max(Pal.rowH, texts.implicitHeight + 16 * Pal.ui)
 
     Rectangle {   // separator
-        visible: !row.first && !Pal.hud
+        visible: !row.first
         anchors.top: parent.top
         x: Pal.pad; width: parent.width - Pal.pad
         height: 1
@@ -38,10 +37,7 @@ Item {
     }
     Rectangle {
         anchors.fill: parent
-        radius: Pal.hud ? Pal.radiusMd : 0
         color: area.containsMouse && row.clickable ? Pal.hover : "transparent"
-        border.width: Pal.hud ? 1 : 0
-        border.color: area.containsMouse && row.clickable ? Pal.outlineHot : Pal.outline
     }
     FocusRing { gap: -2 * Pal.ui }
     MouseArea {
@@ -75,11 +71,10 @@ Item {
         spacing: 1 * Pal.ui
         Text {
             width: parent.width
-            text: Pal.label(row.title)
+            text: row.title
             elide: Text.ElideRight
             color: Pal.text
             font.family: Pal.font; font.pixelSize: Pal.fs
-            font.letterSpacing: Pal.tracking
         }
         Text {
             visible: row.subtitle !== ""

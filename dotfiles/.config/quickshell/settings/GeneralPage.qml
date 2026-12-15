@@ -92,17 +92,15 @@ Page {
                 Rectangle {   // initial, when there is no picture
                     anchors.fill: parent
                     radius: width / 2
-                    // No accent colour: a neutral disc (mac) or a thin ring (HUD)
-                    color: Pal.hud ? "transparent" : Qt.rgba(Pal.text.r, Pal.text.g, Pal.text.b, 0.14)
-                    border.width: Pal.hud ? 1 : 0
-                    border.color: Pal.outlineHot
+                    // No accent colour: a neutral disc
+                    color: Qt.rgba(Pal.text.r, Pal.text.g, Pal.text.b, 0.14)
                     visible: pic.status !== Image.Ready
                     Text {
                         anchors.centerIn: parent
                         text: p.initial
                         color: Pal.text
                         font.family: Pal.font; font.pixelSize: 28 * Pal.ui
-                        font.weight: Pal.hud ? Font.Light : Font.DemiBold
+                        font.weight: Font.DemiBold
                     }
                 }
                 Image {

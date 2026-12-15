@@ -8,8 +8,7 @@
 #                                           wallpaper[:N] the Nth color found in the wallpaper
 #                                   SCHEME  tonal-spot (default), vibrant, expressive, neutral,
 #                                           monochrome, fidelity, content, rainbow, fruit-salad
-#   colors save SOURCE [SCHEME]   save only, no recolor (e.g. before `theme apply`, which
-#                                 recolors with the new wallpaper anyway)
+#   colors save SOURCE [SCHEME]   save only, no recolor
 #   colors auto                   back to the default: wallpaper:0 tonal-spot
 #   colors apply                  recolor from the saved choice (bin/wallpaper runs it
 #                                 after every wallpaper change)

@@ -30,9 +30,3 @@ require("conf.binds")
 local ui = os.getenv("HOME") .. "/.config/ricequark/shell.lua"
 local u = io.open(ui)
 if u then u:close(); pcall(dofile, ui) end
-
--- Theme pack last, so it can override any of the above: ~/.config/theme links to
--- themes/<name> in the dotfiles repo (bin/theme apply <name>)
-local theme = os.getenv("HOME") .. "/.config/theme/hyprland.lua"
-local f = io.open(theme)
-if f then f:close(); dofile(theme) end

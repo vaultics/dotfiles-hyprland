@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lock-media: what is playing, for the hyprlock widgets (themes/*/hyprlock.conf).
+# lock-media: what is playing, for the hyprlock widgets (hypr/hyprlock.conf).
 #   lock-media text [WIDTH]   "Title · Artist" (cut to WIDTH, default 48), empty when nothing plays
 #   lock-media label PREFIX   PREFIX + the text above (e.g. "NOW PLAYING // "), empty likewise
 #   lock-media button prev|toggle|next   the button's glyph, empty when there is no player

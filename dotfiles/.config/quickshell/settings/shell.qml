@@ -201,12 +201,12 @@ ShellRoot {
                 id: side
                 width: 220 * win.ui
                 height: parent.height
-                color: Pal.hud ? "transparent" : Pal.sidebar
+                color: Pal.sidebar
 
                 // Keyboard hints at the bottom of the sidebar
                 Text {
-                    anchors.left: parent.left; anchors.leftMargin: (Pal.hud ? 26 : 18) * win.ui
-                    anchors.bottom: parent.bottom; anchors.bottomMargin: (Pal.hud ? 30 : 16) * win.ui
+                    anchors.left: parent.left; anchors.leftMargin: 18 * win.ui
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * win.ui
                     width: parent.width - 2 * anchors.leftMargin
                     text: card.activeFocus ? "↑↓ section · 1–0 jump\n→ Enter Tab: into the page\nEsc: close"
                                            : "↑↓ Tab: next control\nEnter Space: press · ←→ adjust\nEsc: back to the sidebar"
@@ -215,28 +215,25 @@ ShellRoot {
                     opacity: 0.7
                     font.family: Pal.icons; font.pixelSize: 10 * win.ui
                 }
-                Rectangle {   // divider (HUD: inset, brighter)
+                Rectangle {   // divider
                     anchors.right: parent.right
-                    y: Pal.hud ? 24 * win.ui : 0
-                    width: 1; height: parent.height - 2 * y
-                    color: Pal.hud ? Pal.outline : Pal.line
+                    width: 1; height: parent.height
+                    color: Pal.line
                 }
 
                 Column {
-                    // HUD: clear of the corner bracket
-                    x: (Pal.hud ? 18 : 10) * win.ui
-                    y: (Pal.hud ? 34 : 18) * win.ui
+                    x: 10 * win.ui
+                    y: 18 * win.ui
                     width: parent.width - 2 * x
                     spacing: 2 * win.ui
 
                     Text {
-                        text: Pal.label("Settings")
+                        text: "Settings"
                         leftPadding: 8 * win.ui
                         bottomPadding: 10 * win.ui
                         color: Pal.text
                         font.family: Pal.font; font.pixelSize: 15 * win.ui
-                        font.weight: Pal.hud ? Font.Light : Font.Bold
-                        font.letterSpacing: Pal.hud ? 4 * win.ui : 0
+                        font.weight: Font.Bold
                     }
                     Repeater {
                         model: root.sections
@@ -251,18 +248,10 @@ ShellRoot {
                                 visible: !parent.gap
                                 anchors.fill: parent
                                 radius: Pal.radiusMd
-                                color: parent.on && !Pal.hud ? Pal.primary : (a.containsMouse ? Pal.hover : "transparent")
+                                color: parent.on ? Pal.primary : (a.containsMouse ? Pal.hover : "transparent")
                                 // keyboard in the sidebar: a ring on the chosen section
-                                border.width: parent.on && card.activeFocus ? 2 : (parent.on && Pal.hud ? 1 : 0)
-                                border.color: parent.on && card.activeFocus ? Pal.text : Pal.outlineHot
-                            }
-                            Rectangle {   // HUD: a line from the chosen section across to the content
-                                visible: Pal.hud && parent.on
-                                anchors.left: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18 * win.ui + 28 * win.ui   // the sidebar margin + into the content
-                                height: 1
-                                color: Pal.outlineHot
+                                border.width: parent.on && card.activeFocus ? 2 : 0
+                                border.color: Pal.text
                             }
                             Rectangle {   // colored icon tile
                                 visible: !parent.gap
@@ -270,14 +259,13 @@ ShellRoot {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: 22 * win.ui; height: width
                                 radius: Pal.radiusSm
-                                // A plain flat glyph, no coloured tile (both looks); on the chosen
-                                // row of the mac look it takes the accent's text colour
+                                // A plain flat glyph, no coloured tile; on the chosen row it takes
+                                // the accent's text colour
                                 color: "transparent"
                                 Text {
                                     anchors.centerIn: parent
                                     text: parent.parent.gap ? "" : parent.parent.modelData.glyph
-                                    color: parent.parent.on && !Pal.hud ? Pal.primaryFg
-                                         : (parent.parent.on ? Pal.text : Pal.muted)
+                                    color: parent.parent.on ? Pal.primaryFg : Pal.muted
                                     font.family: Pal.icons; font.pixelSize: 14 * win.ui
                                 }
                             }
@@ -286,9 +274,9 @@ ShellRoot {
                                 x: 40 * win.ui
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: parent.gap ? "" : parent.modelData.label
-                                color: parent.on && !Pal.hud ? Pal.primaryFg : Pal.text
+                                color: parent.on ? Pal.primaryFg : Pal.text
                                 font.family: Pal.font; font.pixelSize: Pal.fs
-                                font.weight: parent.on && !Pal.hud ? Font.DemiBold : Font.Normal
+                                font.weight: parent.on ? Font.DemiBold : Font.Normal
                             }
                             MouseArea {
                                 id: a
@@ -302,19 +290,6 @@ ShellRoot {
                     }
                 }
             }
-
-            // ---- HUD corner brackets (top left, bottom right) ---------------------------------
-            component Bracket: Item {
-                property bool flip: false
-                width: 30 * win.ui; height: width
-                Rectangle { x: parent.flip ? parent.width - width : 0; y: parent.flip ? parent.height - 2 : 0
-                            width: parent.width; height: 2; color: Pal.outlineHot }
-                Rectangle { x: parent.flip ? parent.width - 2 : 0; y: 0
-                            width: 2; height: parent.height; color: Pal.outlineHot }
-            }
-            Bracket { visible: Pal.hud; x: 8 * win.ui; y: 8 * win.ui; z: 10 }
-            Bracket { visible: Pal.hud; flip: true; z: 10
-                      x: card.width - width - 8 * win.ui; y: card.height - height - 8 * win.ui }
 
             // ---- content -------------------------------------------------------------------
             Loader {

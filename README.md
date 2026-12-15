@@ -19,7 +19,7 @@ This README is meant to be enough to understand and change everything by hand. S
 1. [Repository map](#repository-map)
 2. [Installing Arch](#installing-arch-boot-inside-the-encrypted-root) · [First boot](#first-boot) · [Symlink install](#symlink-install) · [Login](#login)
 3. [How it fits together](#how-it-fits-together)
-4. [Look: wallpaper, colors, theme packs, design tokens](#look-wallpaper-colors-theme-packs-design-tokens)
+4. [Look: wallpaper, colors, design tokens](#look-wallpaper-colors-design-tokens)
 5. [Components](#components) and the [desktop panels in detail](#desktop-panels-in-detail)
 6. [Key bindings](#key-bindings)
 7. [Sleep, lid and hibernate](#sleep-lid-and-hibernate)
@@ -40,7 +40,7 @@ This README is meant to be enough to understand and change everything by hand. S
 | `dotfiles/icons/` | Dot-matrix icons of the volume / brightness / mic popup (`bin/osd`) |
 | `dotfiles/applications/` | Desktop entries for terminal apps (rmpc, yt-x) |
 | `bin/` | Scripts, each linked to `~/.local/bin/` (see [Scripts](#scripts)) |
-| `themes/<pack>/` | Theme packs: `default` and `cosmos` (see [Theme packs](#theme-packs)) |
+| `tokens.conf` | Design tokens: corners, border, fonts, backdrop (see [Design tokens](#design-tokens)) |
 | `setup/` | Arch install scripts, `setup/system/` (files installed as root), `setup/pacman-hooks/` |
 | `docs/plan.md` | Setup plan and notes for this machine (Vietnamese) |
 | `docs/sleep.md` | Lid close, suspend, hibernate; finding what wakes the laptop (Vietnamese) |
@@ -53,9 +53,8 @@ edit their source and regenerate):
 | Generated file | Made by | From |
 |---|---|---|
 | `~/.config/*/colors.*`, `~/.config/gtk-*/matugen.css`, … | Matugen (`bin/wallpaper`, `bin/colors`) | `dotfiles/.config/matugen/templates/*` |
-| `~/.config/theme-tokens/*` | `bin/tokens` | `themes/default/tokens.conf` + the active pack's `tokens.conf` |
-| `$XDG_RUNTIME_DIR/waybar/config.json`, `style.css` | `bin/waybar-launch` | `waybar/config`, `waybar/style.in.css`, the theme pack, the tokens |
-| `~/.config/theme` (a link) | `bin/theme apply` | `themes/<pack>` |
+| `~/.config/theme-tokens/*` | `bin/tokens` | `tokens.conf` |
+| `$XDG_RUNTIME_DIR/waybar/config.json`, `style.css` | `bin/waybar-launch` | `waybar/config`, `waybar/style.in.css`, the tokens |
 | `~/.cache/wallpaper/current` (a link) | `bin/wallpaper` | the chosen wallpaper |
 
 ---
@@ -123,7 +122,6 @@ immediately and show up in `git status`:
 - `bin/*` to `~/.local/bin/`
 - `dotfiles/icons/*.svg` to `~/.local/share/icons/hicolor/scalable/status/`
 - `dotfiles/applications/*.desktop` to `~/.local/share/applications/`
-- `themes/default` to `~/.config/theme` (only when no theme pack is active yet)
 - `../wallpapers` to `~/Pictures/Wallpapers` (skipped if that repo is not cloned)
 
 It then writes the design tokens (`bin/tokens`) and runs `bin/firefox-theme`. Existing
@@ -142,13 +140,7 @@ to run `lock-recover`. The keyring is unlocked through PAM (see [System files](#
 ## How it fits together
 
 ```
-                     ┌───────────── themes/<pack>/ ─────────────┐
-                     │ tokens.conf  hyprland.lua  hyprlock.conf │
- bin/theme apply ──► │ waybar.json  waybar.css   rofi.rasi  ... │ ──► ~/.config/theme (link)
-                     └──────────────────────────────────────────┘
-                                         │
- themes/default/tokens.conf ─┐           ▼
- + pack tokens.conf ─────────┴──► bin/tokens ──► ~/.config/theme-tokens/
+ tokens.conf ──► bin/tokens ──► ~/.config/theme-tokens/
                                     tokens.rasi (rofi)  tokens.css (GTK 4)  tokens.json (Quickshell)
                                     tokens.lua (Hyprland)  tokens.conf (hyprlock)  kitty.conf
                                     tokens.env (waybar-launch fills style.in.css)
@@ -158,24 +150,22 @@ to run `lock-recover`. The keyring is unlocked through PAM (see [System files](#
                                    a preset or #rrggbb, scheme)  dotfiles/.config/matugen)
 ```
 
-Three independent layers decide how something looks:
+Two independent layers decide how something looks:
 
 1. **Colors** come from the wallpaper (or a fixed color) through Matugen. Every app reads a
    generated color file; nothing has a hard-coded palette (a few fixed colors stay on
    purpose: the red recording button, the black backdrop).
 2. **Shapes and fonts** (corner radii, border width, font families, backdrop dim, panel
-   opacity, panel style) come from the design tokens. No config should contain its own
+   opacity) come from the design tokens. No config should contain its own
    radius or font family; [the check](#check-that-nothing-is-hard-coded) finds the ones
    that do.
-3. **Theme pack extras**: things a pack changes beyond tokens (wallpaper, Hyprland borders
-   and animations, the lock screen layout, Waybar icons, fastfetch).
 
 Panels that are opened rarely (Settings, the wallpaper picker, menus) start on demand and
 quit when closed: nothing of them runs in the background.
 
 ---
 
-## Look: wallpaper, colors, theme packs, design tokens
+## Look: wallpaper, colors, design tokens
 
 ### Wallpaper and colors
 
@@ -217,43 +207,9 @@ is there). It fades the whole window, text included; kitty fades only its backgr
 its own `background_opacity`. To find an app's class: navi (Ctrl+G), "window class", or
 `hyprctl clients`.
 
-### Theme packs
-
-A theme pack is a folder `themes/<name>/` that changes the whole look at once. Switch in
-Settings > Appearance (Theme), or:
-
-```
-theme                 # list the packs, * = active
-theme apply cosmos    # switch
-```
-
-`theme apply` checks the pack's `hyprland.lua` with `Hyprland --verify-config` first (a
-broken pack changes nothing), links `~/.config/theme` to the pack, writes the tokens,
-reloads Hyprland, sets the pack's wallpaper (or puts back the one from before), recolors
-and restarts Waybar. The lock screen and fastfetch change the next time they start.
-
-| File in the pack | Required | Read by | What it changes |
-|---|---|---|---|
-| `theme.conf` | yes | `bin/theme` | `DESCRIPTION`, `WALLPAPER` (a file in the pack, optional) |
-| `hyprland.lua` | yes | end of `hypr/hyprland.lua` | borders, gaps, animations, anything Hyprland |
-| `hyprlock.conf` | yes | `hypr/hyprlock.conf` (`source`) | the lock screen layout (labels, clock, input field) |
-| `waybar.json` | yes | `bin/waybar-launch` | per-module keys merged into `waybar/config` (e.g. workspace icons) |
-| `waybar.css` | yes | top of `waybar/style.in.css` | style overrides; use `window#waybar` selectors so they win |
-| `rofi.rasi` | yes | end of `rofi/config.rasi` | launcher overrides (may be just a comment) |
-| `tokens.conf` | no | `bin/tokens` | only the [design tokens](#design-tokens) that differ from `themes/default/tokens.conf` |
-| `fastfetch.jsonc`, `fastfetch-logo.*` | no | the `fastfetch` function in `.zshrc` | the terminal greeting |
-
-The two packs:
-
-- **default**: plain; Roman workspace numerals, a clock lock screen, the distro fastfetch,
-  macOS-style panels (`UI_STYLE=mac`).
-- **cosmos**: space; galaxy wallpaper, glowing gradient window borders, planet-dot
-  workspaces, a HUD lock screen in the mono font, sci-fi HUD panels (`UI_STYLE=hud`).
-
 ### Design tokens
 
-`themes/default/tokens.conf` is the one place for the shapes and fonts of the desktop. A
-pack's own `tokens.conf` lists only the keys it changes (cosmos: `UI_STYLE=hud`).
+`tokens.conf` (top of the repo) is the one place for the shapes and fonts of the desktop.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -265,11 +221,9 @@ pack's own `tokens.conf` lists only the keys it changes (cosmos: `UI_STYLE=hud`)
 | `FONT_MONO`, `FONT_MONO_SIZE` | FiraCode Nerd Font, 11 | terminal, numbers, icon glyphs |
 | `DIM` | 0.30 | darkness of the backdrop behind panels and dialogs |
 | `PANEL_ALPHA` | 0.82 | opacity of panel and bar backgrounds (the blurred desktop shows through) |
-| `UI_STYLE` | mac | `mac`: filled cards; `hud`: outlined rows, UPPERCASE spaced labels, corner brackets, mono font |
 
-`bin/tokens` validates the values (whole numbers, 0–1 ranges, `mac`/`hud`) and writes one
-file per format to `~/.config/theme-tokens/`. `tokens show` prints every value and the pack
-it comes from. Who reads what:
+`bin/tokens` validates the values (whole numbers, 0–1 ranges) and writes one
+file per format to `~/.config/theme-tokens/`. `tokens show` prints every value. Who reads what:
 
 | Output | Used by | How |
 |---|---|---|
@@ -308,7 +262,7 @@ tokens yet. Round things (`99px`, `width / 2`) are shapes, not radii.
 
 | Role | Program |
 |---|---|
-| Compositor | Hyprland (Lua config: `~/.config/hypr/hyprland.lua` loads `conf/*.lua`, then the theme pack's `hyprland.lua`) |
+| Compositor | Hyprland (Lua config: `~/.config/hypr/hyprland.lua` loads `conf/*.lua`, then a desktop shell's `shell.lua` if one is installed) |
 | Bar | Waybar, minimal like macOS (see [Waybar](#waybar)) |
 | Launcher, menus | rofi 2 (Wayland), Spotlight-style launcher with web search; power menu, Force quit dialog, clipboard, calculator, timer, capture toolbar |
 | Settings | Quickshell panel, macOS System Settings style (see [Settings panel](#settings-panel)) |
@@ -342,8 +296,7 @@ The full package list is the `packages` array in `setup/setup-arch.sh`.
 | `dotfiles/.config/waybar/config` | the bar: modules and their settings (JSON with `//` comment lines) |
 | `dotfiles/.config/waybar/style.in.css` | the style **template**: double-braced token keys are filled in |
 | `dotfiles/.config/waybar/colors.css` | Matugen colors (generated) |
-| `themes/<pack>/waybar.json`, `waybar.css` | the pack's module keys and style overrides |
-| `bin/waybar-launch` | writes `$XDG_RUNTIME_DIR/waybar/config.json` (one bar per screen, 77 % of its width, pack keys merged) and `style.css` (tokens filled), then restarts Waybar |
+| `bin/waybar-launch` | writes `$XDG_RUNTIME_DIR/waybar/config.json` (one bar per screen, 77 % of its width) and `style.css` (tokens filled), then restarts Waybar |
 
 Modules, left to right: launcher (left click: launcher, middle click: wallpaper picker), the
 active app's name, CPU / RAM (`bin/sysinfo-bar`); workspaces; the recording stop button and
@@ -396,7 +349,7 @@ system (About), appearance, configs.
 | Battery | `PowerPage.qml` | charge, health, power mode, charge limit, Caffeine, lid / idle summary |
 | Storage | `StoragePage.qml` | disk, biggest folders, swap, Timeshift and package cache shortcuts |
 | About | `SystemPage.qml` | model, CPU, GPU, versions, pending updates (`sysupdate`), tools |
-| Appearance | `AppearancePage.qml` | wallpaper, colors (wallpaper colors, presets, `#rrggbb`, style), theme pack |
+| Appearance | `AppearancePage.qml` | wallpaper, colors (wallpaper colors, presets, `#rrggbb`, style) |
 | Startup apps | `StartupPage.qml` | apps started at login (`bin/autostart`, XDG entries in `~/.config/autostart`): on/off, remove, add from the installed apps |
 | Configs | `ConfigsPage.qml` | open config files in nvim, reload Hyprland (verified first), restart Waybar |
 
@@ -425,7 +378,7 @@ How it is built:
   are blocking D-Bus calls that froze the panel).
 - Nothing shows until the page is loaded and 3 frames were drawn (600 ms at most), then the
   whole panel fades in at once (prewarm at opacity 0.004, idea from 43PR/dotfiles).
-- Shared parts: `Pal.qml` (palette from `rofi/colors.rasi`, sizes, `hud` flag, `label()`),
+- Shared parts: `Pal.qml` (palette from `rofi/colors.rasi`, sizes, fonts),
   `Page.qml` (title + scrolling column), `Group.qml` (a card of rows), `SRow.qml` (one row:
   icon, title, subtitle, controls on the right), `Toggle.qml`, `Sld.qml` (slider),
   `Btn.qml`, `Seg.qml` (segmented control), `FocusRing.qml` (keyboard focus outline),
@@ -461,15 +414,15 @@ elapsed time, and when it stops the same preview shows the video. The capture to
 ### Lock screen
 
 hyprlock: `dotfiles/.config/hypr/hyprlock.conf` sets the general options, sources the
-Matugen colors, the tokens and then the pack's layout (`themes/<pack>/hyprlock.conf`).
+Matugen colors and the tokens, then lays out the lock screen.
 SUPER+L locks; SUPER+CTRL+L repairs a black lock screen (`bin/lock-recover`, the session
 stays locked). After changing anything here, press SUPER+L once to check: hyprlock has no
 way to test a config without locking.
 
 Fingerprint: when fprintd finds a reader, `setup/install-system-files.sh` writes
 `hypr/hyprlock-fingerprint.conf` (git-ignored) with `enabled = true`, and hyprlock then takes
-the finger (the power button on the T14) or the password, whichever comes first. The
-packs show the prompt and failures (`$FPRINTPROMPT`, `$FPRINTFAIL`). Enroll fingers with
+the finger (the power button on the T14) or the password, whichever comes first. The lock
+screen layout shows the prompt and failures (`$FPRINTPROMPT`, `$FPRINTFAIL`). Enroll fingers with
 `fprintd-enroll`, check with `fprintd-verify`.
 
 ---
@@ -625,7 +578,7 @@ execute a file inside `$HOME`. Each runs after the transaction, prints `:: … O
 
 - the design tokens are valid;
 - every rofi theme parses (as `-theme`: loaded as `-config`, rofi skips a broken theme silently);
-- the Waybar config (with the pack's `waybar.json`) is valid JSON and the filled style
+- the Waybar config is valid JSON and the filled style
   (`waybar-launch --render-style FILE`) parses as GTK 3 CSS;
 - the GTK 4 styles of swaync and the screenshot preview parse;
 - `bin/screenshot-preview` compiles and finds GTK 4 and gtk4-layer-shell;
@@ -652,7 +605,6 @@ explains its usage; read it with `head -30 bin/<name>`.
 | `autostart` | Apps started at login: runs `~/.config/autostart` entries (Hyprland does not), list / enable / disable / add / remove for Settings > Startup apps |
 | `power-menu`, `force-quit` | Open orbit's power menu; close everything outside workspace 1 |
 | `sleep-now` | Sleep like closing the lid: suspend-then-hibernate on battery (hibernates after 30 min), plain suspend on AC; power menu Suspend, Settings > Power Sleep |
-| `theme` | Switch theme packs (`theme apply NAME`, `theme list-tsv`) |
 | `tokens` | Write the design tokens (`tokens show` lists them) |
 | `colors` | Where Matugen starts from (`status`, `set`, `auto`, `apply`, `candidates`; no argument: Settings > Appearance) |
 | `wallpaper` | Pick, set and theme from the wallpaper (`select`, `random`, `set FILE`, `restore`) |
@@ -691,22 +643,11 @@ change. Commit when it works.
 
 ### Change a corner radius, the border, a font or the panel opacity everywhere
 
-1. Edit `themes/default/tokens.conf` (or only the active pack's `tokens.conf` to change one
-   theme).
+1. Edit `tokens.conf`.
 2. `tokens` (writes `~/.config/theme-tokens/`), then apply: `waybar-launch` (bar), SUPER+CTRL+R
    (window corners), `colors apply` (swaync and the rest reload with new colors). rofi,
    Settings and kitty read the tokens the next time they open.
 3. `dotfiles-verify`.
-
-### Make a new theme pack
-
-1. `cp -r themes/default themes/mine`, edit `theme.conf` (`DESCRIPTION`, optional
-   `WALLPAPER=wallpaper.jpg` with the file in the folder).
-2. Change what you want in its `hyprland.lua`, `hyprlock.conf`, `waybar.json`, `waybar.css`,
-   `rofi.rasi`. Keep every required file (even as a comment) or `theme apply` refuses.
-3. For shapes and fonts write a `tokens.conf` with only the keys that differ (e.g.
-   `UI_STYLE=hud`, `RADIUS_LG=4`).
-4. `theme apply mine`, then `dotfiles-verify`.
 
 ### Add or change a key binding
 
@@ -807,7 +748,6 @@ git -C ~/Documents/personal/dotfiles-hyprland status   # what changed
 | A rofi menu shows the default white theme | a parse error: `rofi -theme ~/.config/rofi/<file>.rasi -dump-theme` prints "Failed to parse" |
 | Lock screen black or dead | SUPER+CTRL+L (works while locked); from a TTY: `lock-recover` |
 | Lock screen does not appear at all | `hyprlock` from a terminal shows its error; check the sourced files exist (`dotfiles-verify`) |
-| Everything looks wrong after `theme apply` | `theme apply default` |
 | Shapes or fonts did not change | `tokens`, then restart the part (`waybar-launch`, SUPER+CTRL+R) |
 | A hook warned during an update | read the warning, fix the file it names, run `dotfiles-verify` again |
 | Need the old state back | Timeshift (Settings > Storage, or `sudo timeshift-launcher`), or a snapshot from the GRUB menu; for one file: `git checkout <file>` |

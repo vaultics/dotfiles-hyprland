@@ -1,6 +1,6 @@
-// Appearance (settings appearance): the wallpaper (bin/wallpaper), the desktop colors (bin/colors, Matugen:
-// wallpaper colors, presets or your own, and the style) and the theme pack (bin/theme:
-// wallpaper, lock screen, borders, Waybar...). A color click recolors the whole desktop.
+// Appearance (settings appearance): the wallpaper (bin/wallpaper) and the desktop colors
+// (bin/colors, Matugen: wallpaper colors, presets or your own, and the style). A color click
+// recolors the whole desktop.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -9,7 +9,6 @@ Page {
     id: p
     title: "Appearance"
 
-    property var themes: []           // { name, desc, wall, active }
     property string colorSource: ""
     property string colorScheme: ""
     property string wall: ""
@@ -24,19 +23,15 @@ Page {
         id: st
         running: true
         command: ["sh", "-c",
-            "\"$HOME/.local/bin/theme\" list-tsv | sed 's/^/T\\t/';" +
             "printf 'C\\t%s\\n' \"$(\"$HOME/.local/bin/colors\" status)\";" +
             "printf 'W\\t%s\\n' \"$(readlink -f \"$HOME/.cache/wallpaper/current\")\""]
         stdout: StdioCollector {
             onStreamFinished: {
-                const t = []
                 for (const l of text.split("\n")) {
                     const f = l.split("\t")
-                    if (f[0] === "T" && f.length >= 5) t.push({ name: f[1], desc: f[2], wall: f[3], active: f[4] === "1" })
-                    else if (f[0] === "C") { const c = (f[1] || "").split(" "); p.colorSource = c[0] || ""; p.colorScheme = c[1] || "" }
+                    if (f[0] === "C") { const c = (f[1] || "").split(" "); p.colorSource = c[0] || ""; p.colorScheme = c[1] || "" }
                     else if (f[0] === "W") { if (f[1] !== p.wall) p.stamp++; p.wall = f[1] || "" }
                 }
-                p.themes = t
             }
         }
     }
@@ -253,33 +248,6 @@ Page {
                         accent: p.colorScheme === modelData.key
                         onClicked: p.setColors(p.colorSource || "wallpaper:0", modelData.key)
                     }
-                }
-            }
-        }
-    }
-
-    Group {
-        title: "Theme"
-        footer: "A theme pack changes the wallpaper, lock screen, window borders, Waybar and fastfetch together."
-        Repeater {
-            model: p.themes
-            SRow {
-                required property var modelData
-                clickable: !modelData.active
-                icon: modelData.active ? "" : ""
-                iconColor: Pal.primary
-                title: p.cap(modelData.name)
-                subtitle: modelData.desc
-                onClicked: { p.run("\"" + p.bin + "theme\" apply \"" + modelData.name + "\"") }
-                Text {
-                    visible: modelData.active
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "In use"; color: Pal.muted; font.family: Pal.font; font.pixelSize: Pal.fsSmall
-                }
-                Btn {
-                    visible: !modelData.active
-                    text: "Apply"
-                    onClicked: p.run("\"" + p.bin + "theme\" apply \"" + modelData.name + "\"")
                 }
             }
         }

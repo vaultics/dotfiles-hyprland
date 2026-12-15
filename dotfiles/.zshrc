@@ -1,20 +1,9 @@
-# Fastfetch logo, first found wins (kitty only; elsewhere the logo in the config stays):
-#   ~/Pictures/fastfetch/<theme>.*       own picture for the active theme pack (bin/theme)
-#   ~/.config/theme/fastfetch-logo.*     the theme pack's own logo
-#   ~/Pictures/fastfetch/logo.*          own picture, only when the pack has no fastfetch.jsonc
+# Fastfetch logo (kitty only; elsewhere the logo in the config stays): ~/Pictures/fastfetch/logo.*
 # ~/Pictures/fastfetch links to fastfetch/ in the private wallpapers repo
 # (setup/link-dotfiles.sh), so downloaded pictures never land in this public repo.
 # A .gif plays animated (kitty icat); other formats are shown still.
 fastfetch() {
-  local args=() img=() theme
-  theme=${$(readlink ~/.config/theme 2>/dev/null):t}
-  [[ -n $theme ]] && img+=( ~/Pictures/fastfetch/$theme.*(N.) )
-  if [[ -f ~/.config/theme/fastfetch.jsonc ]]; then
-    args+=(--config ~/.config/theme/fastfetch.jsonc)
-    img+=( ~/.config/theme/fastfetch-logo.*(N.) )
-  else
-    img+=( ~/Pictures/fastfetch/logo.*(N.) )
-  fi
+  local args=() img=( ~/Pictures/fastfetch/logo.*(N.) )
   if [[ -n $img && $TERM == xterm-kitty ]]; then
     if [[ ${img[1]:e:l} == gif ]]; then
       # one row lower and a column further left than still pictures: kitty draws the

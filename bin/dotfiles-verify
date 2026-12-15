@@ -9,7 +9,7 @@
 # Checks (nothing is written, nothing visible opens):
 #   tokens        design tokens readable and valid (bin/tokens show)
 #   rofi          every ~/.config/rofi/config*.rasi parses
-#   waybar        config is valid JSON (with the theme pack's waybar.json merged) and the
+#   waybar        config is valid JSON and the
 #                 filled style (waybar-launch --render-style) parses as GTK 3 CSS
 #   gtk4          swaync style, the screenshot preview CSS (GTK 4)
 #   python        bin/screenshot-preview compiles; the GTK 4 and
@@ -42,7 +42,7 @@ if have tokens || [ -x "$BIN/tokens" ]; then
     if out=$("$BIN/tokens" show 2>&1); then
         ok "design tokens OK"
     else
-        warn "design tokens are not valid (themes/*/tokens.conf)" <<<"$out"
+        warn "design tokens are not valid (tokens.conf)" <<<"$out"
     fi
 fi
 
@@ -97,10 +97,6 @@ if have waybar; then
     msgs=""
     sed -E 's#^[[:space:]]*//.*$##' "$CONF/waybar/config" | jq empty 2>"$tmp/jq" \
         || msgs+="config: $(head -1 "$tmp/jq")"$'\n'
-    if [ -f "$CONF/theme/waybar.json" ]; then
-        sed -E 's#^[[:space:]]*//.*$##' "$CONF/theme/waybar.json" | jq empty 2>"$tmp/jq" \
-            || msgs+="theme waybar.json: $(head -1 "$tmp/jq")"$'\n'
-    fi
     if "$BIN/waybar-launch" --render-style "$tmp/waybar.css" 2>"$tmp/wl"; then
         msgs+=$(css_check 3 "$tmp/waybar.css")
     else
@@ -178,8 +174,7 @@ fi
 # ---- hyprlock -----------------------------------------------------------------------------
 if have hyprlock; then
     msgs=""
-    for f in "$CONF/hypr/hyprlock.conf" "$CONF/theme-tokens/tokens.conf" "$CONF/hypr/hyprlock-colors.conf" \
-             "$CONF/theme/hyprlock.conf"; do
+    for f in "$CONF/hypr/hyprlock.conf" "$CONF/theme-tokens/tokens.conf" "$CONF/hypr/hyprlock-colors.conf"; do
         [ -f "$f" ] || msgs+="missing: $f"$'\n'
     done
     if [ -z "$msgs" ]; then ok "hyprlock: its config files are there"

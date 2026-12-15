@@ -45,14 +45,7 @@ Singleton {
     property real ui: 1
     // Shapes and font families from the design tokens (shared/Tokens.qml, bin/tokens);
     // sizes stay per panel, in logical pixels scaled by ui
-    // Look (tokens UI_STYLE): mac = filled cards; hud = outlined rows, UPPERCASE spaced labels,
-    // corner brackets and the mono font (Cosmos)
-    readonly property bool hud: Tokens.uiStyle === "hud"
-    readonly property string font: hud ? Tokens.fontMono : Tokens.fontUi
-    readonly property real tracking: hud ? 1.6 * ui : 0             // letter spacing of labels
-    function label(s) { return hud ? String(s).toUpperCase() : s }
-    readonly property color outline: Qt.rgba(text.r, text.g, text.b, 0.22)       // hud row frame
-    readonly property color outlineHot: Qt.rgba(text.r, text.g, text.b, 0.6)     // hovered / chosen
+    readonly property string font: Tokens.fontUi
     readonly property string icons: Tokens.fontMono
     readonly property real radiusLg: Tokens.radiusLg * ui   // the panel itself
     readonly property real radiusMd: Tokens.radiusMd * ui   // cards, buttons, sidebar rows
