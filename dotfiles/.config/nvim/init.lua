@@ -6,28 +6,28 @@ vim.g.loaded_netrwPlugin = 1
 -- Empty on purpose: Neovim starts exactly as shipped. VS Code is the fallback meanwhile.
 --
 -- Display
-vim.opt.number = true       -- Show line numbers.
-vim.opt.relativenumber = true   -- Count lines up/down from the cursor
-vim.opt.cursorline = true   -- Highlight the line the cursor is on
-vim.opt.scrolloff = 8       -- Keep 8 lines visible above/below the cursor
-vim.opt.wrap = true         -- Wrap long lines to fit the window (no sideways scrolling)
+vim.opt.number = true         -- Show line numbers.
+vim.opt.relativenumber = true -- Count lines up/down from the cursor
+vim.opt.cursorline = true     -- Highlight the line the cursor is on
+vim.opt.scrolloff = 8         -- Keep 8 lines visible above/below the cursor
+vim.opt.wrap = true           -- Wrap long lines to fit the window (no sideways scrolling)
 -- Line number column: real line number, then the distance from the cursor (for 5j, d3k...).
 -- v:virtnum > 0 means the wrapped part of a line: leave it blank. The cursor line shows
 -- no distance (it would be 0). %#LineNr# draws the distance in the dimmer colour.
-vim.opt.signcolumn = "yes"  -- Always keep room for marks like LSP errors (no jumping text)
+vim.opt.signcolumn = "yes" -- Always keep room for marks like LSP errors (no jumping text)
 -- %s draws that sign column first, left of the numbers
 vim.opt.statuscolumn = "%s%3{v:virtnum ? '' : v:lnum} %#LineNr#%-2{v:virtnum || !v:relnum ? '' : v:relnum} "
 
 -- Indentation
-vim.opt.expandtab = true    -- Tab key inserts spaces instead of a tab character.
-vim.opt.tabstop = 4         -- A tab character already in a file is shown 4 columns wide
-vim.opt.shiftwidth = 4      -- >> << and auto-indent move by 4 columns
-vim.opt.smartindent = true  -- New line after { starts one level deeper
+vim.opt.expandtab = true   -- Tab key inserts spaces instead of a tab character.
+vim.opt.tabstop = 4        -- A tab character already in a file is shown 4 columns wide
+vim.opt.shiftwidth = 4     -- >> << and auto-indent move by 4 columns
+vim.opt.smartindent = true -- New line after { starts one level deeper
 
 -- Search
-vim.opt.ignorecase = true   -- /word also finds Word and WORD
-vim.opt.smartcase = true    -- ...unless you type a capital: /Word finds only Word
-vim.opt.inccommand = "split"    -- :s/old/new/ previews the result while typing
+vim.opt.ignorecase = true    -- /word also finds Word and WORD
+vim.opt.smartcase = true     -- ...unless you type a capital: /Word finds only Word
+vim.opt.inccommand = "split" -- :s/old/new/ previews the result while typing
 
 -- Leader key: the prefix for my own shortcuts (must come before the keymaps that use it)
 vim.g.mapleader = " "
@@ -36,7 +36,7 @@ vim.g.mapleader = " "
 vim.keymap.set("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
 vim.keymap.set("n", "<leader>q", "<cmd>quit<CR>", { desc = "Close window" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
-vim.keymap.set("i", "jk", "<Esc>", { desc = "Leave Insert mode" })  -- Esc is far away
+vim.keymap.set("i", "jk", "<Esc>", { desc = "Leave Insert mode" }) -- Esc is far away
 
 -- Move between split windows with Ctrl + h/j/k/l
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Window left" })
@@ -50,29 +50,33 @@ vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Window right" })
 -- focus or quits, the earlier state is given back to the other windows (fcitx5 shares one
 -- state between all windows). fcitx5-remote: 2 = Vietnamese on, 1 = off, -o on, -c off.
 if vim.fn.executable("fcitx5-remote") == 1 then
-  local im_was_on = false
-  local function im_off()
-    im_was_on = vim.trim(vim.fn.system({ "fcitx5-remote" })) == "2"
-    if im_was_on then vim.system({ "fcitx5-remote", "-c" }) end
-  end
-  local function im_restore()
-    if im_was_on then vim.system({ "fcitx5-remote", "-o" }) end
-  end
-  local function not_inserting() return not vim.fn.mode():match("^[iR]") end
-  local group = vim.api.nvim_create_augroup("im-switch", {})
-  vim.api.nvim_create_autocmd("InsertLeave", { group = group, callback = im_off })
-  vim.api.nvim_create_autocmd("InsertEnter", { group = group, callback = im_restore })
-  vim.api.nvim_create_autocmd({ "VimEnter", "FocusGained" }, { group = group,
-    callback = function() if not_inserting() then im_off() end end })
-  vim.api.nvim_create_autocmd({ "FocusLost", "VimLeavePre" }, { group = group,
-    callback = function() if not_inserting() then im_restore() end end })
+    local im_was_on = false
+    local function im_off()
+        im_was_on = vim.trim(vim.fn.system({ "fcitx5-remote" })) == "2"
+        if im_was_on then vim.system({ "fcitx5-remote", "-c" }) end
+    end
+    local function im_restore()
+        if im_was_on then vim.system({ "fcitx5-remote", "-o" }) end
+    end
+    local function not_inserting() return not vim.fn.mode():match("^[iR]") end
+    local group = vim.api.nvim_create_augroup("im-switch", {})
+    vim.api.nvim_create_autocmd("InsertLeave", { group = group, callback = im_off })
+    vim.api.nvim_create_autocmd("InsertEnter", { group = group, callback = im_restore })
+    vim.api.nvim_create_autocmd({ "VimEnter", "FocusGained" }, {
+        group = group,
+        callback = function() if not_inserting() then im_off() end end
+    })
+    vim.api.nvim_create_autocmd({ "FocusLost", "VimLeavePre" }, {
+        group = group,
+        callback = function() if not_inserting() then im_restore() end end
+    })
 end
 
 -- Editing
-vim.opt.clipboard = "unnamedplus"  -- y / p use the system clipboard (paste into Firefox etc.)
-vim.opt.undofile = true            -- Keep undo history after closing the file
-vim.opt.splitright = true          -- :vsplit opens the new window on the right
-vim.opt.splitbelow = true          -- :split opens the new window below
+vim.opt.clipboard = "unnamedplus" -- y / p use the system clipboard (paste into Firefox etc.)
+vim.opt.undofile = true           -- Keep undo history after closing the file
+vim.opt.splitright = true         -- :vsplit opens the new window on the right
+vim.opt.splitbelow = true         -- :split opens the new window below
 
 -- Autocmd: when something happens, run a function
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -85,24 +89,25 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 -- Plugins: Neovim 0.12's built-in manager downloads them from GitHub
 -- and pins their versions in nvim-pack-lock.json (next to this file)
 vim.pack.add({
-    { src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
-    "https://github.com/ibhagwan/fzf-lua",            -- Fuzzy finder
-    "https://github.com/nvim-tree/nvim-web-devicons", -- File icons for it
-    "https://github.com/nvim-mini/mini.indentscope",  -- Line beside the current block
-    "https://github.com/neovim/nvim-lspconfig",       -- Ready-made language server configs
-    "https://github.com/nvim-tree/nvim-tree.lua",      -- File tree on the left
-    "https://github.com/nvim-lualine/lualine.nvim",    -- Status line and buffer tabs
-    "https://github.com/b0o/incline.nvim",             -- File name in each window's corner
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },  -- Parsers
-    "https://github.com/folke/which-key.nvim",         -- Menu of keys after Space
-    "https://github.com/lewis6991/gitsigns.nvim",      -- Git changes beside the line numbers
+    { src = "https://github.com/catppuccin/nvim",                 name = "catppuccin" },
+    "https://github.com/ibhagwan/fzf-lua",                                            -- Fuzzy finder
+    "https://github.com/nvim-tree/nvim-web-devicons",                                 -- File icons for it
+    "https://github.com/nvim-mini/mini.indentscope",                                  -- Line beside the current block
+    "https://github.com/neovim/nvim-lspconfig",                                       -- Ready-made language server configs
+    "https://github.com/nvim-tree/nvim-tree.lua",                                     -- File tree on the left
+    "https://github.com/nvim-lualine/lualine.nvim",                                   -- Status line and buffer tabs
+    "https://github.com/b0o/incline.nvim",                                            -- File name in each window's corner
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" }, -- Parsers
+    "https://github.com/folke/which-key.nvim",                                        -- Menu of keys after Space
+    "https://github.com/lewis6991/gitsigns.nvim",                                     -- Git changes beside the line numbers
+    "https://github.com/catgoose/nvim-colorizer.lua",                                 -- Show colour codes in their colour
 })
 
 
 -- Colour scheme
 require("catppuccin").setup({
-    flavour = "mocha",              -- Dark variant (latte is the light one)
-    transparent_background = true,  -- Let kitty's see-through background show
+    flavour = "mocha",             -- Dark variant (latte is the light one)
+    transparent_background = true, -- Let kitty's see-through background show
 })
 vim.cmd.colorscheme("catppuccin")
 
@@ -133,10 +138,10 @@ local indentscope = require("mini.indentscope")
 indentscope.setup({
     symbol = "│",
     draw = {
-        delay = 50,                                       -- ms before the line appears
-        animation = indentscope.gen_animation.none(),     -- draw it at once, no sliding
+        delay = 50,                                   -- ms before the line appears
+        animation = indentscope.gen_animation.none(), -- draw it at once, no sliding
     },
-    options = { try_as_border = true },  -- on a line like `fn run() {`, show the block below
+    options = { try_as_border = true },               -- on a line like `fn run() {`, show the block below
 })
 -- No line in places that are not code: help pages, the fuzzy finder, terminals
 vim.api.nvim_create_autocmd("FileType", {
@@ -175,7 +180,7 @@ vim.lsp.enable({ "rust_analyzer", "qmlls", "lua_ls", "bashls" })
 -- Errors and warnings: a mark in the sign column and the message at the end of the line
 vim.diagnostic.config({
     virtual_text = true,
-    severity_sort = true,  -- errors before warnings when a line has both
+    severity_sort = true, -- errors before warnings when a line has both
 })
 
 -- Completion (stage 5): Neovim 0.12's own menu, opened while typing.
@@ -215,36 +220,36 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- File tree (stage 8): like the VS Code explorer. Space e opens/closes it,
 -- Space o shows the current file in it. Inside: g? lists the keys.
 require("nvim-tree").setup({
-    view = { width = 30 },              -- columns wide
-    renderer = { group_empty = true },  -- show a/b/c on one line when folders hold one folder
-    git = { ignore = true },            -- hide what .gitignore ignores (target/, node_modules/)
+    view = { width = 30 },             -- columns wide
+    renderer = { group_empty = true }, -- show a/b/c on one line when folders hold one folder
+    git = { ignore = true },           -- hide what .gitignore ignores (target/, node_modules/)
 })
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle file tree" })
 vim.keymap.set("n", "<leader>o", "<cmd>NvimTreeFindFile<CR>", { desc = "Show this file in the tree" })
 
 -- Status line and tabs (lualine): mode, git branch, file, errors at the bottom;
 -- open files (buffers) as tabs at the top. Shift+h / Shift+l switch, Space x closes.
-vim.opt.showmode = false  -- lualine shows the mode already (no second -- INSERT --)
-vim.opt.winbar = " "      -- An empty bar at the top of each window: a gap below the tabs
+vim.opt.showmode = false -- lualine shows the mode already (no second -- INSERT --)
+vim.opt.winbar = " "     -- An empty bar at the top of each window: a gap below the tabs
 require("lualine").setup({
     options = {
-        theme = "auto",  -- follow the colour scheme (catppuccin-mocha)
-        globalstatus = true,   -- one status line for the whole screen, not one per split
+        theme = "auto",      -- follow the colour scheme (catppuccin-mocha)
+        globalstatus = true, -- one status line for the whole screen, not one per split
     },
     tabline = {
-        lualine_a = {                -- left: every open file
+        lualine_a = { -- left: every open file
             {
                 "buffers",
                 buffers_color = {
-                    active = "lualine_a_normal",    -- Tab you are on: bright, like the mode box
-                    inactive = "lualine_b_normal",  -- Other tabs: grey box instead of no background
+                    active = "lualine_a_normal",   -- Tab you are on: bright, like the mode box
+                    inactive = "lualine_b_normal", -- Other tabs: grey box instead of no background
                 },
-                symbols = { alternate_file = "" },  -- No # before the previously viewed file
+                symbols = { alternate_file = "" }, -- No # before the previously viewed file
                 -- Readable names when the tree or the finder has the cursor (not NvimTree_1)
                 filetype_names = { NvimTree = "Files", fzf = "Search" },
             },
         },
-        lualine_z = { "tabs" },     -- right: Vim tab pages, when there is more than one
+        lualine_z = { "tabs" }, -- right: Vim tab pages, when there is more than one
     },
 })
 vim.keymap.set("n", "<S-l>", "<cmd>bnext<CR>", { desc = "Next buffer" })
@@ -264,7 +269,7 @@ local ts_langs = {
     "bash", "css", "diff", "html", "javascript", "json", "python", "qmljs", "rust",
     "toml", "typescript", "yaml", "gitcommit", "git_rebase", "regex",
 }
-require("nvim-treesitter").install(ts_langs)  -- only fetches the missing ones
+require("nvim-treesitter").install(ts_langs) -- only fetches the missing ones
 vim.api.nvim_create_autocmd("FileType", {
     desc = "Tree-sitter colours and indent when a parser exists",
     callback = function(ev)
@@ -309,15 +314,34 @@ vim.keymap.set("n", "<leader>gg", function()
     vim.cmd("startinsert")
     -- Close the tab when lazygit quits
     vim.api.nvim_create_autocmd("TermClose", {
-        buffer = 0, once = true,
+        buffer = 0,
+        once = true,
         callback = function() vim.cmd("bdelete!") end,
     })
 end, { desc = "Lazygit" })
 
+-- Colour codes (colorizer): "#a4c9fe" is shown on a background of that colour.
+-- 8 digits differ: QML puts the alpha first (#AARRGGBB), CSS and rofi last (#RRGGBBAA).
+require("colorizer").setup({
+    filetypes = {
+        "*",
+        qml = { parsers = { hex = { hash_aarrggbb = true, rrggbbaa = false } } },
+    },
+    options = {
+        parsers = {
+            names = { enable = true }, -- do not colour plain words like "red"
+            hex = { rrggbbaa = true },
+            rgb = { enable = true },   -- rgb(...) and rgba(...)
+        },
+        display = { mode = "virtualtext", virtualtext = { position = "before" } },
+    },
+})
+vim.keymap.set("n", "<leader>tc", "<cmd>ColorizerToggle<CR>", { desc = "Toggle colour preview" })
+
 -- Key menu (stage 9): press Space (or g, ], [ ...) and wait: a popup lists what can
 -- follow, with the desc of each keymap. The groups below name the Space prefixes.
 local wk = require("which-key")
-wk.setup({ delay = 400 })   -- ms before the menu shows (fast typists never see it)
+wk.setup({ delay = 400 }) -- ms before the menu shows (fast typists never see it)
 wk.add({
     { "<leader>c", group = "Code" },
     { "<leader>f", group = "Find" },
