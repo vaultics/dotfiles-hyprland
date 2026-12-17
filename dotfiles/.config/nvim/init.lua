@@ -163,6 +163,11 @@ vim.lsp.config("rust_analyzer", {
 vim.lsp.config("qmlls", {
     cmd = { "/usr/lib/qt6/bin/qmlls" },
     root_markers = { ".qmlls.ini", ".git" },
+    -- qmlls 6.12 sends broken semantic tokens for a half-typed line, and Neovim stops
+    -- with "semantic_tokens.lua: assertion failed!". Colours come from Tree-sitter anyway.
+    on_init = function(client)
+        client.server_capabilities.semanticTokensProvider = nil
+    end,
 })
 -- Lua (this file, Hyprland's config) and shell scripts (bin/). bashls runs shellcheck for
 -- its warnings. Packages: lua-language-server, bash-language-server, shellcheck, shfmt.
@@ -284,13 +289,20 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Format on save (stage 6): Rust only (rustfmt through rust-analyzer, the style every Rust
--- project uses). Not QML: qmlformat rewrites what you type (drops the () of `signal clicked()`,
--- adds ;) and that got in the way while learning. Other files: Space c f by hand.
+-- Format on save (stage 6): Rust (rustfmt through rust-analyzer) and QML (qmlformat through
+-- qmlls, with the project's .qmlformat.ini: orbit sorts the attributes of every object, so
+-- their order is always the same). A QML file that says "qmlformat off" is left alone:
+-- qmlformat ignores that marker when it sorts, and would scramble hand-aligned columns.
+-- Other files: Space c f by hand.
 vim.api.nvim_create_autocmd("BufWritePre", {
-    desc = "Format Rust before saving",
-    pattern = { "*.rs" },
-    callback = function(ev) vim.lsp.buf.format({ bufnr = ev.buf, timeout_ms = 2000 }) end,
+    desc = "Format Rust and QML before saving",
+    pattern = { "*.rs", "*.qml" },
+    callback = function(ev)
+        if vim.bo[ev.buf].filetype == "qml" and vim.fn.search("qmlformat off", "nw") > 0 then
+            return
+        end
+        vim.lsp.buf.format({ bufnr = ev.buf, timeout_ms = 2000 })
+    end,
 })
 
 -- Git (stage 7): gitsigns marks added / changed / deleted lines beside the numbers.
